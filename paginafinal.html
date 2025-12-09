@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Turismo Jiménez | Viajes México - USA</title>
+
+  <!-- Fuente profesional -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Iconos -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Leaflet Mapa -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- Estilos generales (sección completa viene en PARTE 2) -->
+  <style>
+    body {
+      font-family: "Inter", sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f4f1f8;
+      color: #333;
+    }
+
+    /* Colores base morados */
+    :root {
+      --morado-oscuro: #5b2c94;
+      --morado-brillante: #8a2be2;
+      --morado-suave: #9b6cc3;
+
+      --shadow-suave: 0 4px 14px rgba(0, 0, 0, 0.15);
+      --radius: 12px;
+    }
+
+    header {
+      background: var(--morado-oscuro);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 40px;
+      position: sticky;
+      top: 0;
+      z-index: 999;
+      box-shadow: var(--shadow-suave);
+    }
+
+    header .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header .logo img {
+      width: 42px;
+    }
+
+    header .nav-links a {
+      margin: 0 12px;
+      color: white;
+      font-weight: 500;
+      text-decoration: none;
+      transition: 0.3s;
+    }
+
+    header .nav-links a:hover {
+      color: var(--morado-suave);
+    }
+
+    .dark-mode-btn {
+      background: var(--morado-brillante);
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: none;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .dark-mode-btn:hover {
+      background: var(--morado-suave);
+    }
+  </style>
+</head>
+
+
+<style>
+
+/* ============================
+   COLORES BASE MORADOS
+============================ */
+:root {
+  --morado-oscuro: #5b2c94;
+  --morado-brillante: #8a2be2;
+  --morado-suave: #9b6cc3;
+
+  --fondo-claro: #f4f1f8;
+  --texto-oscuro: #2b2b2b;
+
+  --shadow-suave: 0 4px 14px rgba(0, 0, 0, 0.15);
+  --radius: 12px;
+}
+
+/* ============================
+   BODY & GLOBALES
+============================ */
+body {
+  font-family: "Inter", sans-serif;
+  background: var(--fondo-claro);
+  margin: 0;
+  padding: 0;
+  color: var(--texto-oscuro);
+}
+
+/* ============================
+   CARRUSEL PROFESIONAL 
+============================ */
+.carousel-container {
+  width: 100%;
+  height: 360px;
+  position: relative;
+  overflow: hidden;
+  border-bottom-left-radius: 20px;
+  border-bottom-right-radius: 20px;
+}
+
+.carousel {
+  width: 100%;
+  height: 100%;
+  display: flex;
+}
+
+.carousel img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+  transition: opacity 0.7s ease-in-out;
+}
+
+.carousel img.active {
+  display: block;
+  opacity: 1;
+}
+
+/* ============================
+   BUSCADOR FLOTANTE
+============================ */
+.buscador-flotante {
+  position: absolute;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 85%;
+  max-width: 900px;
+
+  background: rgba(255, 255, 255, 0.92);
+  padding: 18px;
+  border-radius: var(--radius);
+  backdrop-filter: blur(6px);
+  box-shadow: var(--shadow-suave);
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  z-index: 500;
+
+  animation: fadeIn 0.7s ease-out;
+}
+
+.buscador-flotante input {
+  flex: 1;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  outline: none;
+  font-size: 14px;
+}
+
+.buscador-flotante button {
+  padding: 12px 22px;
+  background: var(--morado-oscuro);
+  border: none;
+  color: white;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.3s;
+  font-weight: 600;
+}
+
+.buscador-flotante button:hover {
+  background: var(--morado-brillante);
+}
+
+/* Animación buscador */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* ============================
+   TARJETAS DE RESULTADOS
+============================ */
+.result-card {
+  background: white;
+  margin: 18px auto;
+  padding: 20px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-suave);
+  max-width: 900px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: 0.25s ease;
+}
+
+.result-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+}
+
+.result-card h3 {
+  color: var(--morado-oscuro);
+  margin-bottom: 6px;
+}
+
+.precio {
+  font-size: 22px;
+  font-weight: bold;
+  color: var(--morado-brillante);
+}
+
+.comprar-btn {
+  background: var(--morado-oscuro);
+  border: none;
+  padding: 10px 16px;
+  border-radius: 10px;
+  color: white;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.comprar-btn:hover {
+  background: var(--morado-brillante);
+}
+
+/* ============================
+   MODAL DE COMPRA
+============================ */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 999999;
+}
+
+.modal-contenido {
+  background: white;
+  width: 90%;
+  max-width: 480px;
+  padding: 25px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-suave);
+  animation: fadeIn 0.3s ease-out;
+}
+
+.modal-contenido h2 {
+  color: var(--morado-oscuro);
+}
+
+.modal-contenido input,
+.modal-contenido select {
+  width: 100%;
+  padding: 10px;
+  margin-top: 12px;
+  border-radius: 8px;
+  border: 1px solid #aaa;
+}
+
+.cerrar-modal {
+  background: var(--morado-oscuro);
+  color: white;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  margin-top: 16px;
+  width: 100%;
+  cursor: pointer;
+}
+
+.cerrar-modal:hover {
+  background: var(--morado-brillante);
+}
+
+/* ============================
+   MAPA DE RUTA
+============================ */
+#map {
+  width: 100%;
+  height: 350px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-suave);
+  margin: 30px auto;
+  max-width: 900px;
+}
+
+/* ============================
+   CHATBOT
+============================ */
+.chatbot-btn {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  background: var(--morado-oscuro);
+  color: white;
+  padding: 16px;
+  border-radius: 50%;
+  font-size: 24px;
+  cursor: pointer;
+  box-shadow: var(--shadow-suave);
+  transition: 0.3s;
+  z-index: 99999;
+}
+
+.chatbot-btn:hover {
+  background: var(--morado-brillante);
+}
+
+.chatbox {
+  position: fixed;
+  bottom: 100px;
+  right: 22px;
+  width: 320px;
+  background: white;
+  border-radius: 14px;
+  box-shadow: var(--shadow-suave);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 999999;
+}
+
+.chatbox-header {
+  background: var(--morado-oscuro);
+  color: white;
+  padding: 12px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.chatbox-mensajes {
+  padding: 14px;
+  height: 260px;
+  overflow-y: auto;
+}
+
+.chatbox input {
+  border: none;
+  border-top: 1px solid #ddd;
+  padding: 12px;
+  width: 100%;
+  outline: none;
+}
+
+
+/* ---------- DARK MODE (ajustes) ---------- */
+body.dark-mode {
+  background: #0f0b12;
+  color: #e7e4ee;
+}
+body.dark-mode header {
+  background: linear-gradient(90deg, #3b2360, #4b1b78);
+}
+body.dark-mode .buscador-flotante {
+  background: rgba(20,20,20,0.6);
+  color: #e6e1f6;
+  border: 1px solid rgba(255,255,255,0.04);
+}
+body.dark-mode .result-card {
+  background: #151018;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+}
+body.dark-mode .precio { color: #d7b6ff; }
+body.dark-mode footer { filter: brightness(0.9); }
+
+/* ---------- CENTRAR TARJETAS DE RESULTADOS ---------- */
+/* Asegura que la lista de resultados centre las tarjetas y no flote a la izquierda */
+#lista-resultados {
+  display: flex;
+  flex-direction: column;
+  align-items: center;   /* <- centra cada .result-card horizontalmente */
+  gap: 12px;
+  padding: 8px 6px;
+}
+
+/* Darles ancho máximo y que respeten el layout */
+#lista-resultados .result-card {
+  width: 100%;
+  max-width: 900px;
+}
+
+/* En pantallas chicas, que ocupen el ancho y no se vean de lado */
+@media (max-width: 780px) {
+  #lista-resultados .result-card {
+    width: calc(100% - 20px);
+  }
+}
+
+/* ---------- DESTINOS FAVORITOS / QR ---------- */
+.destinos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.destino {
+  display: block;
+  border-radius: 12px;
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  background: linear-gradient(180deg, rgba(155,108,195,0.06), transparent);
+  transition: transform .28s ease, box-shadow .28s ease;
+  box-shadow: 0 6px 18px rgba(10,6,30,0.04);
+}
+.destino img { width:100%; height:180px; object-fit:cover; display:block; }
+.destino .meta { padding:12px; }
+.destino:hover { transform: translateY(-6px); box-shadow:0 18px 46px rgba(10,6,30,0.12); }
+
+/* QR contacto */
+.qr-contacto { display:flex; gap:18px; align-items:center; margin-top:12px; flex-wrap:wrap; }
+.qr-contacto img { width:140px; height:140px; object-fit:contain; border-radius:10px; }
+
+/* Ajuste mapas iframes responsivas */
+.mapa-contacto iframe { width:100%; height:280px; border:0; border-radius:10px; }
+
+</style>
+
+<body>
+
+  <!-- ============================
+       HEADER PRINCIPAL
+  ============================= -->
+  <header>
+    <div class="logo">
+      <img src="c:\Users\angel\Downloads\Discover the Tornado Bus Company, your go-to for….jfif" alt="Logo">
+      <h2>Turismo Jiménez</h2>
+    </div>
+
+    <nav class="nav-links">
+      <a href="promociones.html">Promociones</a>
+      <a href="terminales.html">Terminales</a>
+      <a href="misviajes.html">Mis Viajes</a>
+      <a href="ayuda.html">Ayuda</a>
+    </nav>
+
+    <button class="dark-mode-btn" onclick="toggleDarkMode()">Modo Oscuro</button>
+  </header>
+
+  <!-- ============================
+       CARRUSEL
+  ============================= -->
+  <div class="carousel-container">
+    <div class="carousel">
+      <img src="c:\Users\angel\Downloads\Discover the Tornado Bus Company, your go-to for….jfif" class="active" alt="Viaje en autobús">
+      <img src="d:\5E PROGR\PROYECTOFINAL\Prevost h3 45 tornado.jfif" alt="Terminal de autobuses">
+      <img src="d:\5E PROGR\PROYECTOFINAL\Volvo 9800 tornado us México.jfif" alt="Paisaje carretera">
+    </div>
+
+    <!-- ============================
+         BUSCADOR FLOTANTE
+    ============================= -->
+    <div class="buscador-flotante">
+      <input type="text" id="origen" placeholder="Origen (ej. Monterrey)">
+      <input type="text" id="destino" placeholder="Destino (ej. Dallas)">
+      <input type="date" id="fecha">
+      <button onclick="buscarBoletos()">Buscar Boletos</button>
+    </div>
+  </div>
+
+  <!-- ============================
+       RESULTADOS DE BÚSQUEDA
+  ============================= -->
+  <div id="resultados" style="max-width: 900px; margin: 40px auto;"></div>
+
+  <!-- ============================
+       MAPA INTERACTIVO
+  ============================= -->
+  <div id="map"></div>
+
+  <!-- ============================
+       MODAL DE COMPRA
+  ============================= -->
+  <div id="modalCompra" class="modal">
+    <div class="modal-contenido">
+      <h2>Finalizar compra</h2>
+
+      <label>Nombre Completo</label>
+      <input type="text" id="c_nombre" placeholder="Tu nombre">
+
+      <label>Correo Electrónico</label>
+      <input type="email" id="c_correo" placeholder="correo@ejemplo.com">
+
+      <label>Método de pago</label>
+      <select id="c_pago">
+        <option value="Tarjeta">Tarjeta</option>
+        <option value="Oxxo">Oxxo</option>
+        <option value="PayPal">PayPal</option>
+      </select>
+
+      <button class="cerrar-modal" onclick="confirmarCompra()">Confirmar compra</button>
+      <button class="cerrar-modal" onclick="cerrarModal()">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- ============================
+       CHATBOT
+  ============================= -->
+  <div class="chatbot-btn" onclick="toggleChat()">
+    <i class="fa-solid fa-comment"></i>
+  </div>
+
+  <div class="chatbox" id="chatbox">
+    <div class="chatbox-header">Asistente Virtual</div>
+    <div class="chatbox-mensajes" id="mensajesChat"></div>
+    <input type="text" id="chatInput" placeholder="Escribe tu mensaje..." onkeypress="enviarChat(event)">
+  </div>
+
+  <!-- ============================
+   DESTINOS FAVORITOS + QR + UBICACIONES
+   (Pegar después de #map y antes del footer)
+============================= -->
+<section class="container" aria-label="Destinos favoritos y contacto">
+  <h3 style="margin-bottom:10px; color:var(--morado-oscuro)">✈️ Destinos Favoritos</h3>
+
+  <div class="destinos-grid">
+    <a class="destino" href="gdl.html">
+      <img src="d:\5E PROGR\PROYECTOFINAL\descarga.jfif" alt="Guadalajara">
+      <div class="meta"><strong>Guadalajara</strong><div style="font-size:13px;color:var(--texto-oscuro);">Cultura y tradición</div></div>
+    </a>
+
+    <a class="destino" href="sanjose.html">
+      <img src="d:\5E PROGR\PROYECTOFINAL\img7.jpg" alt="San Jose CA">
+      <div class="meta"><strong>San José CA</strong><div style="font-size:13px;color:var(--texto-oscuro);">Silicon Valley</div></div>
+    </a>
+
+    <a class="destino" href="puebla.html">
+      <img src="d:\5E PROGR\PROYECTOFINAL\img8.jpg" alt="Puebla">
+      <div class="meta"><strong>Puebla</strong><div style="font-size:13px;color:var(--texto-oscuro);">Gastronomía</div></div>
+    </a>
+
+    <a class="destino" href="houston.html">
+      <img src="d:\5E PROGR\PROYECTOFINAL\img9.jpg" alt="Houston TX">
+      <div class="meta"><strong>Houston TX</strong><div style="font-size:13px;color:var(--texto-oscuro);">Destino internacional</div></div>
+    </a>
+  </div>
+
+  <!-- Ubicaciones (iframes ya proporcionadas) -->
+  <h3 style="margin-top:22px;color:var(--morado-oscuro)">📍 Nuestras ubicaciones</h3>
+  <div class="mapa-contacto" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+    <!-- Usa tus iframes originales -->
+    <iframe title="Santa Clarita CA" src="https://www.google.com/maps/embed?pb=!4v1763747137586!6m8!1m7!1sHvvfjIZgXoercx5ObyPdiQ!2m2!1d34.38765999673694!2d-118.5394147229615!3f241.5498215854186!4f-4.510787931617202!5f0.7820865974627469" loading="lazy"></iframe>
+
+    <iframe title="Taxqueña CDMX" src="https://www.google.com/maps/embed?pb=!4v1763746872245!6m8!1m7!1sP3KD-6pmEzenvfD-1iaFtQ!2m2!1d19.34160480861707!2d-99.13992809755528!3f20.29645793834325!4f-0.08865320068684923!5f0.7820865974627469" loading="lazy"></iframe>
+  </div>
+
+  <!-- QR y contacto WhatsApp -->
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:20px;margin-top:18px;flex-wrap:wrap">
+    <div>
+      <h4 style="margin:0 0 8px 0;color:var(--morado-oscuro)">Contáctanos por WhatsApp</h4>
+      <a href="https://wa.me/5213312345678" target="_blank" rel="noopener" style="color:var(--morado-brillante);font-weight:600">+52 1 33 1234 5678</a>
+    </div>
+
+    <div class="qr-contacto">
+      <!-- si tu imagen local existe, mantenla, sino carga de la web -->
+      <img src="d:\5E PROGR\PROYECTOFINAL\WhatsApp Image 2025-12-08 at 12.25.50 PM.jpeg" alt="QR WhatsApp">
+      <div style="font-size:13px;color:var(--texto-oscuro)">Escanea el QR para abrir WhatsApp</div>
+    </div>
+  </div>
+</section>
+
+
+  <!-- ============================
+       FOOTER
+  ============================= -->
+  <footer style="
+    margin-top: 40px;
+    text-align: center;
+    padding: 25px;
+    background: var(--morado-oscuro);
+    color: white;
+  ">
+    © 2025 Turismo Jiménez — Todos los derechos reservados.
+  </footer>
+
+<!-- ======= PARTE 4: SCRIPTS (Pegar antes de </html>) ======= -->
+
+<!-- Leaflet JS (necesario para el mapa) -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  integrity="sha256-o9N1j6kDz2+l1wq2oXkFocp4RrS4pO2bM+6pH0h5rEo=" crossorigin=""></script>
+
+<script>
+/* ===========================
+   Variables y utilidades
+   =========================== */
+const cityCoords = {
+  puebla: [19.0413, -98.2062],
+  monterrey: [25.6866, -100.3161],
+  dallas: [32.7767, -96.7970],
+  houston: [29.7604, -95.3698],
+  mexico: [19.4326, -99.1332],
+  cdmx: [19.4326, -99.1332],
+  guadalajara: [20.6597, -103.3496],
+  sanjose: [37.3382, -121.8863]
+};
+
+let lastRutas = [];      // rutas generadas en la última búsqueda
+let mapInstance = null;   // referencia a Leaflet
+
+function qs(id){ return document.getElementById(id); }
+function capitalize(s){ return s && s[0].toUpperCase() + s.slice(1); }
+function maskCard(num){ return '**** **** **** ' + String(num).slice(-4); }
+
+/* ===========================
+   Carrusel automático simple
+   =========================== */
+(function initCarousel(){
+  const carouselImages = document.querySelectorAll('.carousel img');
+  if (!carouselImages || carouselImages.length === 0) return;
+  let cur = 0;
+  // ensure first image has active class
+  carouselImages.forEach((img,i)=> { if(i===0) img.classList.add('active'); else img.classList.remove('active'); });
+  setInterval(() => {
+    carouselImages[cur].classList.remove('active');
+    cur = (cur + 1) % carouselImages.length;
+    carouselImages[cur].classList.add('active');
+  }, 4500);
+})();
+
+/* ===========================
+   Modo Oscuro
+   =========================== */
+function toggleDarkMode(){
+  document.body.classList.toggle('dark-mode');
+  // Update button text just in case
+  const btns = document.getElementsByClassName('dark-mode-btn');
+  for (let b of btns) {
+    b.textContent = document.body.classList.contains('dark-mode') ? 'Modo Claro' : 'Modo Oscuro';
+  }
+}
+
+/* ===========================
+   BÚSQUEDA: generar rutas (simuladas)
+   =========================== */
+function generarRutasSimuladas(origen, destino){
+  // Tres rutas con ligeras variaciones
+  const base = [
+    { empresa: "Turismo Jiménez VIP", salida: "06:00", llegada: "14:30", duracion: "8h 30m", precio: "$1,450 MXN", asiento: "Reclinable 140°" },
+    { empresa: "Ómnibus Premium", salida: "09:30", llegada: "18:10", duracion: "8h 40m", precio: "$1,380 MXN", asiento: "Ejecutivo" },
+    { empresa: "Turismo Jiménez Primera", salida: "11:00", llegada: "19:45", duracion: "8h 45m", precio: "$1,250 MXN", asiento: "Económico" }
+  ];
+  return base.map((r, i) => {
+    // attach an id and coords for map
+    const id = 'R' + Date.now().toString(36).slice(-4) + i;
+    const coords = [
+      cityCoords[origen.toLowerCase()] || cityCoords['puebla'],
+      cityCoords[destino.toLowerCase()] || cityCoords['houston']
+    ];
+    return Object.assign({ id, coords }, r);
+  });
+}
+
+/* ===========================
+   BUSCAR BOLETOS (invocado desde el buscador)
+   =========================== */
+function buscarBoletos() {
+  const origen = qs('origen') ? qs('origen').value.trim() : '';
+  const destino = qs('destino') ? qs('destino').value.trim() : '';
+  const fecha = qs('fecha') ? qs('fecha').value : '';
+
+  
+
+  const resultadosDiv = qs('resultados');
+
+  if (!origen || !destino || !fecha) {
+    resultadosDiv.innerHTML = `<div style="color:#b02a37; text-align:center; padding:14px;">⚠️ Completa origen, destino y fecha.</div>`;
+    return;
+  }
+
+  // generamos rutas simuladas y guardamos en global
+  lastRutas = generarRutasSimuladas(origen, destino);
+
+  // Render simple header
+  resultadosDiv.innerHTML = `
+    <div style="max-width:900px;margin:0 auto;padding:6px 12px;">
+      <h2 style="margin:0 0 8px 0; color:#4b1577;">Resultados de ${capitalize(origen)} → ${capitalize(destino)} - ${fecha}</h2>
+      <div id="lista-resultados"></div>
+    </div>
+  `;
+
+  // Render tarjetas
+  const lista = qs('lista-resultados');
+  lastRutas.forEach((r, idx) => {
+    const card = document.createElement('div');
+    card.className = 'result-card';
+    card.style.animation = `fadeIn .25s ease ${idx * 0.06}s both`;
+    card.innerHTML = `
+      <div style="display:flex;gap:12px;align-items:center">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/3/36/ADO_logo_2018.svg" alt="${r.empresa}" style="width:84px;height:60px;object-fit:contain;border-radius:8px">
+        <div>
+          <h3 style="margin:0">${r.empresa}</h3>
+          <div style="color:#666;margin-top:6px;font-size:14px">
+            <strong>Salida:</strong> ${r.salida} &nbsp; • &nbsp; <strong>Llegada:</strong> ${r.llegada}<br>
+            <strong>Duración:</strong> ${r.duracion} &nbsp; • &nbsp; <strong>Asiento:</strong> ${r.asiento}
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align:right;min-width:160px">
+        <div class="precio">${r.precio}</div>
+        <button class="comprar-btn" style="margin-top:10px" onclick="abrirModalCompra(${idx})">Comprar</button>
+      </div>
+    `;
+    lista.appendChild(card);
+  });
+
+  // Inicializar mapa (si existe div#map)
+  setTimeout(() => {
+    try { initMap(lastRutas[0].coords[0], lastRutas[0].coords[1]); } catch(e){ console.warn('Mapa no inicializado', e); }
+  }, 120);
+}
+
+/* ===========================
+   MAPA: inicializar con Leaflet
+   =========================== */
+function initMap(origenCoords, destinoCoords) {
+  // origenCoords and destinoCoords can be arrays [lat,lng]
+  const mapEl = qs('map');
+  if (!mapEl) return;
+
+  // clean previous
+  if (mapInstance) { mapInstance.remove(); mapInstance = null; }
+
+  // center between both
+  const center = [(origenCoords[0] + destinoCoords[0]) / 2, (origenCoords[1] + destinoCoords[1]) / 2];
+  mapInstance = L.map('map', { scrollWheelZoom: false }).setView(center, 5);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 18,
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(mapInstance);
+
+  const markerO = L.marker(origenCoords).addTo(mapInstance).bindPopup('<strong>Origen</strong>').openPopup();
+  const markerD = L.marker(destinoCoords).addTo(mapInstance).bindPopup('<strong>Destino</strong>');
+
+  const line = L.polyline([origenCoords, destinoCoords], { color: '#8a2be2', weight: 4, dashArray: '8 6' }).addTo(mapInstance);
+  mapInstance.fitBounds(line.getBounds(), { padding: [40, 40] });
+
+  // small moving marker animation (visual)
+  const mover = L.circleMarker(origenCoords, { radius: 5, color: '#ff5e5e', fillColor: '#ff5e5e' }).addTo(mapInstance);
+  animateMarker(mover, origenCoords, destinoCoords, 1600);
+}
+
+function animateMarker(marker, a, b, ms) {
+  const steps = 50;
+  let step = 0;
+  const latStep = (b[0] - a[0]) / steps;
+  const lngStep = (b[1] - a[1]) / steps;
+  const interval = setInterval(() => {
+    step++;
+    marker.setLatLng([a[0] + latStep * step, a[1] + lngStep * step]);
+    if (step >= steps) clearInterval(interval);
+  }, ms / steps);
+}
+
+/* ===========================
+   MODAL: abrir / cerrar / confirmar compra
+   =========================== */
+function abrirModalCompra(idx) {
+  const modal = qs('modalCompra');
+  if (!modal) return;
+  // prefill (opcional) with route info
+  const ruta = lastRutas[idx];
+  // store selected route in dataset
+  modal.dataset.selected = idx;
+  // show modal
+  modal.style.display = 'flex';
+  // Scroll modal into view
+  modal.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+  // Optionally prefill some modal fields if present
+  if (qs('c_nombre')) qs('c_nombre').value = '';
+  if (qs('c_correo')) qs('c_correo').value = '';
+}
+
+function cerrarModal(){
+  const modal = qs('modalCompra');
+  if (!modal) return;
+  modal.style.display = 'none';
+  delete modal.dataset.selected;
+}
+
+function confirmarCompra(){
+  const modal = qs('modalCompra');
+  if (!modal) return;
+  const idx = modal.dataset.selected;
+  const ruta = lastRutas[idx] || null;
+
+  const nombre = qs('c_nombre') ? qs('c_nombre').value.trim() : '';
+  const correo = qs('c_correo') ? qs('c_correo').value.trim() : '';
+  const metodo = qs('c_pago') ? qs('c_pago').value : '';
+
+  if (!nombre || !correo) {
+    alert('Por favor completa nombre y correo para continuar.');
+    return;
+  }
+
+  // Simulación de compra
+  const ticketNum = 'TCK-' + Math.random().toString(36).slice(2,10).toUpperCase();
+  const contenido = [
+    `Ticket: ${ticketNum}`,
+    `Pasajero: ${nombre}`,
+    `Correo: ${correo}`,
+    `Ruta: ${ruta ? ruta.empresa + ' • ' + ruta.salida + ' → ' + ruta.llegada : 'N/D'}`,
+    `Precio: ${ruta ? ruta.precio : 'N/D'}`,
+    `Método: ${metodo}`,
+    `¡Gracias por comprar con Turismo Jiménez!`
+  ].join('\n');
+
+  // Mostrar confirmación ligera y ofrecer descarga
+  alert('Pago  aprobado ✅\n\n' + (ruta ? `Ruta: ${ruta.empresa} • ${ruta.salida} → ${ruta.llegada}\nPrecio: ${ruta.precio}` : '') + `\n\nTicket: ${ticketNum}`);
+
+  // crear archivo txt descargable
+  const blob = new Blob([contenido], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `${ticketNum}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+
+  // cerrar modal
+  cerrarModal();
+}
+
+/* ===========================
+   CHATBOT sencillo (local)
+   =========================== */
+function toggleChat(){
+  const box = qs('chatbox');
+  if (!box) return;
+  box.style.display = (box.style.display === 'flex') ? 'none' : 'flex';
+}
+
+function enviarChat(e){
+  if (e && e.key && e.key !== 'Enter') return;
+  const input = qs('chatInput');
+  const texto = input ? input.value.trim() : '';
+  if (!texto) return;
+  agregarMensajeChat(texto, 'user');
+  input.value = '';
+  setTimeout(() => {
+    // Respuestas muy simples
+    const t = texto.toLowerCase();
+    let resp = "Lo siento, no entendí. Prueba con: 'horarios', 'boleto' o 'contacto'.";
+    if (t.includes('hola')) resp = '¡Hola! ¿En qué te ayudo hoy?';
+    else if (t.includes('boleto') || t.includes('comprar')) resp = 'Usa el buscador superior para buscar tu ruta y presiona Comprar.';
+    else if (t.includes('horario')) resp = 'Los horarios varían según la ruta. Busca origen y destino.';
+    else if (t.includes('contacto')) resp = 'Puedes contactarnos por WhatsApp en +52 1 236 110 8261.';
+    agregarMensajeChat(resp, 'bot');
+  }, 500);
+}
+
+function agregarMensajeChat(texto, quien){
+  const cont = qs('mensajesChat');
+  if (!cont) return;
+  const div = document.createElement('div');
+  div.className = 'bubble ' + (quien === 'user' ? 'user-message' : 'bot-message');
+  div.textContent = texto;
+  cont.appendChild(div);
+  cont.scrollTop = cont.scrollHeight;
+}
+
+/* ===========================
+   Enter key binding for buscador
+   =========================== */
+(function bindEnterKeys(){
+  ['origen','destino','fecha'].forEach(id => {
+    const el = qs(id);
+    if (!el) return;
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') buscarBoletos();
+    });
+  });
+})();
+
+/* ===========================
+   Inicialización mínima al cargar página
+   =========================== */
+window.addEventListener('load', () => {
+  // hide modal initially
+  const modal = qs('modalCompra');
+  if (modal) modal.style.display = 'none';
+
+  // ensure map empty if no search
+  const mapEl = qs('map');
+  if (mapEl) {
+    mapEl.innerHTML = '<div style="text-align:center;padding:28px;color:#666;">Realiza una búsqueda para ver la ruta en el mapa</div>';
+  }
+
+  // Attach onclick for buscador button if used inline
+  const btns = document.querySelectorAll('.buscador-flotante button, .dark-mode-btn');
+  btns.forEach(b => {
+    // keep existing inline handlers (if any) but also ensure function bound
+    if (b.id === 'btnBuscar' || b.textContent.toLowerCase().includes('buscar')) {
+      b.addEventListener('click', buscarBoletos);
+    }
+  });
+});
+
+</script>
+
+<!-- ======= FIN DE PARTE 4 ======= -->
